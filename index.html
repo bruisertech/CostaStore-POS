@@ -2,229 +2,480 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Costa Store POS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Costa Store - POS 80mm</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, system-ui, sans-serif; }
-    body { background: #f1f5f9; padding: 14px; max-width: 480px; margin: 0 auto; color: #0f172a; }
-    .card { background: #ffffff; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-    h2 { font-size: 16px; margin-bottom: 10px; }
-    .btn-connect { background: #2563eb; color: #fff; border: none; padding: 12px; width: 100%; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; }
+    :root {
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --success: #059669;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--primary); padding: 12px; max-width: 500px; margin: 0 auto; }
+    
+    .card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+    h2, h3 { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+
+    /* Barra de estado Bluetooth */
+    .status-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .status-info { display: flex; align-items: center; font-size: 13px; font-weight: 600; }
+    .dot { height: 10px; width: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; background: #ef4444; }
+    .dot.connected { background: #10b981; }
+
+    /* Botones generales */
+    button { cursor: pointer; border: none; border-radius: 8px; font-weight: 600; transition: opacity 0.15s; }
+    button:active { opacity: 0.8; }
+    .btn-blue { background: var(--accent); color: #fff; padding: 10px 14px; font-size: 13px; }
+    .btn-green { background: var(--success); color: #fff; padding: 14px; width: 100%; font-size: 16px; font-weight: 700; }
+    .btn-gray { background: #64748b; color: #fff; padding: 8px 12px; font-size: 12px; }
+    .btn-danger { background: #ef4444; color: #fff; padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+
+    /* Grid de catálogo */
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .prod-btn { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 8px; text-align: center; cursor: pointer; }
-    .prod-btn:active { background: #e2e8f0; }
-    .prod-name { font-weight: 600; font-size: 14px; display: block; }
-    .prod-price { color: #059669; font-size: 13px; font-weight: bold; margin-top: 4px; display: block; }
-    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
-    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
-    .qty-btn { background: #e2e8f0; border: none; width: 26px; height: 26px; border-radius: 4px; font-weight: bold; cursor: pointer; }
-    .total-bar { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; margin: 14px 0; }
-    .btn-print { background: #059669; color: #fff; border: none; padding: 14px; width: 100%; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; }
-    .btn-clear { background: #94a3b8; color: #fff; border: none; padding: 8px; border-radius: 6px; font-size: 12px; cursor: pointer; margin-top: 6px; }
+    .prod-btn { background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; user-select: none; }
+    .prod-btn:active { background: #e2e8f0; transform: scale(0.98); }
+    .prod-name { font-weight: 700; font-size: 14px; display: block; }
+    .prod-price { color: var(--success); font-size: 13px; font-weight: 700; margin-top: 4px; display: block; }
+
+    /* Carrito */
+    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+    .qty-btn { background: #e2e8f0; width: 28px; height: 28px; border-radius: 6px; font-size: 15px; font-weight: 700; }
+    .total-box { display: flex; justify-content: space-between; font-size: 19px; font-weight: 800; margin: 12px 0; padding: 10px 12px; background: #f1f5f9; border-radius: 8px; }
+
+    /* Inputs de configuración */
+    .input-field { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 8px; font-size: 13px; }
+    .collapsible { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
   </style>
 </head>
 <body>
 
   <!-- Conexión Bluetooth -->
   <div class="card">
-    <button class="btn-connect" id="btn-ble" onclick="conectarImpresora()">🔌 1. CONECTAR IMPRESORA BLUETOOTH</button>
-  </div>
-
-  <!-- Catálogo de Productos -->
-  <div class="card">
-    <h2>🛍️ Productos ($50.000)</h2>
-    <div class="grid">
-      <div class="prod-btn" onclick="agregar('Camisa', 50000)">
-        <span class="prod-name">Camisa</span>
-        <span class="prod-price">$50.000</span>
+    <div class="status-bar">
+      <div class="status-info">
+        <span id="ble-dot" class="dot"></span>
+        <span id="ble-name">Desconectado</span>
       </div>
-      <div class="prod-btn" onclick="agregar('Camisa hombre', 50000)">
-        <span class="prod-name">Camisa hombre</span>
-        <span class="prod-price">$50.000</span>
-      </div>
-      <div class="prod-btn" onclick="agregar('Top mujer', 50000)">
-        <span class="prod-name">Top mujer</span>
-        <span class="prod-price">$50.000</span>
-      </div>
-      <div class="prod-btn" onclick="agregar('Medias', 50000)">
-        <span class="prod-name">Medias</span>
-        <span class="prod-price">$50.000</span>
+      <div style="display: flex; gap: 6px;">
+        <button class="btn-blue" id="btn-connect" onclick="conectarImpresora()">🔌 Conectar</button>
+        <button class="btn-gray" onclick="testImpresionRapida()">⚡ Test</button>
       </div>
     </div>
   </div>
 
-  <!-- Venta Actual -->
+  <!-- Catálogo -->
+  <div class="card">
+    <h2>🛍️ Catálogo Rápido</h2>
+    <div class="grid" id="catalog-container"></div>
+  </div>
+
+  <!-- Carrito / Venta -->
   <div class="card">
     <h2>🛒 Venta Actual</h2>
-    <div id="cart-items" style="color: #64748b; font-size: 13px; text-align: center; padding: 10px 0;">Carrito vacío</div>
+    <div id="cart-container" style="color: #94a3b8; font-size: 13px; text-align: center; padding: 12px 0;">No hay productos agregados</div>
     
-    <div class="total-bar">
+    <div class="total-box">
       <span>TOTAL:</span>
-      <span id="total-text">$0</span>
+      <span id="total-val">$0</span>
     </div>
 
-    <button class="btn-print" onclick="imprimirFactura()">🖨️ 2. COBRAR E IMPRIMIR</button>
-    <button class="btn-clear" onclick="vaciarCarrito()">Vaciar</button>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn-gray" style="flex: 1;" onclick="vaciarCarrito()">🗑️ Vaciar</button>
+      <button class="btn-green" style="flex: 2; margin: 0;" onclick="imprimirFacturaCompleta()">🖨️ COBRAR E IMPRIMIR</button>
+    </div>
+  </div>
+
+  <!-- Panel de Configuración e Inventario -->
+  <div class="card">
+    <div class="collapsible" onclick="toggleConfig()">
+      <h2>⚙️ Configurar Precios e Info</h2>
+      <span id="cfg-icon">▼</span>
+    </div>
+    <div id="config-panel" style="display: none; margin-top: 10px;">
+      <label style="font-size: 12px; font-weight: 600;">Nombre Tienda:</label>
+      <input type="text" id="cfg-store-name" class="input-field" value="Costa Store">
+
+      <label style="font-size: 12px; font-weight: 600;">Teléfono / WhatsApp:</label>
+      <input type="text" id="cfg-phone" class="input-field" placeholder="Ej: 320 123 4567">
+
+      <label style="font-size: 12px; font-weight: 600;">Dirección:</label>
+      <input type="text" id="cfg-address" class="input-field" placeholder="Ej: Calle Principal # 10 - 20">
+
+      <h3 style="margin-top: 10px;">Editar Precios / Inventario</h3>
+      <div id="product-editor-list"></div>
+
+      <div style="display: flex; gap: 6px; margin-top: 6px;">
+        <input type="text" id="new-p-name" class="input-field" placeholder="Nombre" style="flex: 2; margin: 0;">
+        <input type="number" id="new-p-price" class="input-field" placeholder="Precio" style="flex: 1; margin: 0;">
+        <button class="btn-blue" onclick="agregarProductoNuevo()">+ Añadir</button>
+      </div>
+
+      <button class="btn-blue" style="width: 100%; margin-top: 10px;" onclick="guardarConfiguracion()">💾 Guardar Cambios</button>
+    </div>
   </div>
 
   <script>
-    let cart = [];
-    let bleChar = null;
-    let ticketNum = 1;
+    // --- 1. CONFIGURACIÓN Y PRODUCTOS ($50.000 INICIALES) ---
+    const DEFAULT_PRODUCTS = [
+      { id: 1, name: "Camisa", price: 50000 },
+      { id: 2, name: "Camisa hombre", price: 50000 },
+      { id: 3, name: "Top mujer", price: 50000 },
+      { id: 4, name: "Medias", price: 50000 }
+    ];
 
-    function agregar(nombre, precio) {
-      const item = cart.find(i => i.nombre === nombre);
-      if (item) item.cant++;
-      else cart.push({ nombre, precio, cant: 1 });
-      render();
+    let products = JSON.parse(localStorage.getItem('costa_prods')) || DEFAULT_PRODUCTS;
+    let config = JSON.parse(localStorage.getItem('costa_cfg')) || {
+      name: "COSTA STORE",
+      phone: "",
+      address: "",
+      ticketCounter: 1
+    };
+    let cart = [];
+
+    // --- 2. MOTOR BLUETOOTH BLE DIRECTO PARA IMPRESORAS TÉRMICAS ---
+    const KNOWN_PRINT_SERVICES = [
+      { s: '000018f0-0000-1000-8000-00805f9b34fb', c: '00002af1-0000-1000-8000-00805f9b34fb' }, // Estándar 18F0
+      { s: '0000ff00-0000-1000-8000-00805f9b34fb', c: '0000ff02-0000-1000-8000-00805f9b34fb' }, // Estándar FF00
+      { s: '49535343-fe7d-4ae5-8fa9-9fafd205e455', c: '49535343-8841-43f4-a8d4-ecbe34729bb3' }, // ISSC UART
+      { s: 'e7810a71-73ae-499d-8c15-faa9aef0c3f2', c: 'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f' }, // POS BLE
+      { s: '6e400001-b5a3-f393-e0a9-e50e24dcca9e', c: '6e400002-b5a3-f393-e0a9-e50e24dcca9e' }  // Nordic UART
+    ];
+
+    let bleDevice = null;
+    let blePrintChar = null;
+
+    async function conectarImpresora() {
+      if (!navigator.bluetooth) {
+        alert('Web Bluetooth requiere HTTPS en Chrome (Android) o el navegador Bluefy (iPhone).');
+        return false;
+      }
+
+      try {
+        const optionalServices = KNOWN_PRINT_SERVICES.map(k => k.s);
+
+        bleDevice = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: optionalServices
+        });
+
+        const server = await bleDevice.gatt.connect();
+
+        // 1. Buscar coincidencia exacta en los canales térmicos
+        blePrintChar = null;
+        for (const item of KNOWN_PRINT_SERVICES) {
+          try {
+            const service = await server.getPrimaryService(item.s);
+            const char = await service.getCharacteristic(item.c);
+            if (char) {
+              blePrintChar = char;
+              break;
+            }
+          } catch(e) {}
+        }
+
+        // 2. Fallback de escaneo si la impresora usa UUIDs dinámicos
+        if (!blePrintChar) {
+          const services = await server.getPrimaryServices();
+          for (const s of services) {
+            // Ignorar servicios genéricos del sistema (batería, nombre, etc.)
+            if (s.uuid.includes('1800') || s.uuid.includes('180a') || s.uuid.includes('1801') || s.uuid.includes('180f')) continue;
+            const chars = await s.getCharacteristics();
+            for (const c of chars) {
+              if (c.properties.write || c.properties.writeWithoutResponse) {
+                blePrintChar = c;
+                break;
+              }
+            }
+            if (blePrintChar) break;
+          }
+        }
+
+        if (!blePrintChar) {
+          throw new Error('Dispositivo conectado, pero no se encontró el canal térmico de impresión.');
+        }
+
+        document.getElementById('ble-dot').classList.add('connected');
+        document.getElementById('ble-name').innerText = bleDevice.name || 'JAL-880L Conectada';
+        document.getElementById('btn-connect').innerText = '✅ Conectado';
+        return true;
+      } catch (err) {
+        console.error(err);
+        alert('Error al conectar: ' + err.message);
+        return false;
+      }
     }
 
-    function cambiarCant(nombre, delta) {
-      const item = cart.find(i => i.nombre === nombre);
+    // Enviar en bloques de 20 bytes con delay para que el chip de la impresora no descarte datos
+    async function enviarBytesBLE(bytesArray) {
+      if (!blePrintChar) {
+        const ok = await conectarImpresora();
+        if (!ok) return;
+      }
+
+      const CHUNK = 20;
+      for (let i = 0; i < bytesArray.length; i += CHUNK) {
+        const chunk = bytesArray.slice(i, i + CHUNK);
+        if (blePrintChar.properties.writeWithoutResponse) {
+          await blePrintChar.writeValueWithoutResponse(chunk);
+        } else {
+          await blePrintChar.writeValue(chunk);
+        }
+        await new Promise(r => setTimeout(r, 15));
+      }
+    }
+
+    // Botón de Test instantáneo
+    async function testImpresionRapida() {
+      const encoder = new TextEncoder();
+      const test = new Uint8Array([
+        0x1B, 0x40, // Reset ESC/POS
+        0x1B, 0x61, 0x01, // Centrado
+        0x1B, 0x45, 0x01, // Negrita
+        ...encoder.encode("COSTA STORE\nCONEXION EXITOSA\n\n\n\n"),
+        0x1B, 0x45, 0x00
+      ]);
+      await enviarBytesBLE(test);
+    }
+
+    // --- 3. GENERADOR DE FACTURA 80MM ESC/POS ---
+    async function imprimirFacturaCompleta() {
+      if (cart.length === 0) return alert('Agrega al menos un producto al ticket.');
+
+      const W = 48; // Ancho para papel de 80 mm
+      const encoder = new TextEncoder();
+      let parts = [];
+
+      function txt(s) { parts.push(encoder.encode(s)); }
+      function cmd(arr) { parts.push(new Uint8Array(arr)); }
+
+      function col2(izq, der) {
+        let esp = W - izq.length - der.length;
+        if (esp < 1) esp = 1;
+        return izq + ' '.repeat(esp) + der + '\n';
+      }
+
+      function colItem(cant, desc, total) {
+        let c = String(cant).padEnd(4, ' ');
+        let d = desc.substring(0, 24).padEnd(25, ' ');
+        let t = total.padStart(19, ' ');
+        return c + d + t + '\n';
+      }
+
+      // Reset e Inicialización
+      cmd([0x1B, 0x40]);
+
+      // Encabezado Tienda (Centrado, Doble Tamaño, Negrita)
+      cmd([0x1B, 0x61, 0x01]);
+      cmd([0x1D, 0x21, 0x11]);
+      cmd([0x1B, 0x45, 0x01]);
+      txt((config.name || "COSTA STORE").toUpperCase() + '\n');
+      
+      cmd([0x1D, 0x21, 0x00]);
+      cmd([0x1B, 0x45, 0x00]);
+      if (config.address) txt(config.address + '\n');
+      if (config.phone) txt('Tel: ' + config.phone + '\n');
+      txt('='.repeat(W) + '\n');
+
+      // Info Ticket
+      cmd([0x1B, 0x61, 0x00]);
+      const now = new Date();
+      const fecha = now.toLocaleDateString('es-CO') + ' ' + now.toLocaleTimeString('es-CO', {hour:'2-digit', minute:'2-digit'});
+      const numTicket = '#POS-' + String(config.ticketCounter || 1).padStart(4, '0');
+      txt(col2('Ticket: ' + numTicket, fecha));
+      txt('Cliente: Mostrador\n');
+      txt('-'.repeat(W) + '\n');
+
+      // Tabla de Productos
+      cmd([0x1B, 0x45, 0x01]);
+      txt(colItem('CANT', 'DESCRIPCION', 'TOTAL'));
+      cmd([0x1B, 0x45, 0x00]);
+      txt('-'.repeat(W) + '\n');
+
+      let total = 0;
+      cart.forEach(it => {
+        const sub = it.price * it.qty;
+        total += sub;
+        txt(colItem(it.qty, it.name, '$' + sub.toLocaleString('es-CO')));
+      });
+
+      txt('='.repeat(W) + '\n');
+
+      // Total a pagar
+      cmd([0x1B, 0x45, 0x01]);
+      cmd([0x1D, 0x21, 0x01]); // Doble alto
+      txt(col2('TOTAL A PAGAR:', '$' + total.toLocaleString('es-CO')));
+      cmd([0x1D, 0x21, 0x00]);
+      cmd([0x1B, 0x45, 0x00]);
+      txt(col2('Forma de pago:', 'Efectivo'));
+      txt('='.repeat(W) + '\n');
+
+      // Pie con Mensaje de Promoción
+      cmd([0x1B, 0x61, 0x01]);
+      cmd([0x1B, 0x45, 0x01]);
+      txt('PROMOCION ESPECIAL\n');
+      cmd([0x1B, 0x45, 0x00]);
+      txt('Recuerda que con 5 tirillas acumulas\n');
+      txt('un cupon de 25% de descuento.\n\n');
+      txt('*** GRACIAS POR SU COMPRA ***\n\n\n\n');
+
+      // Unir buffer completo
+      let totalLen = parts.reduce((a, b) => a + b.length, 0);
+      let payload = new Uint8Array(totalLen);
+      let offset = 0;
+      parts.forEach(p => { payload.set(p, offset); offset += p.length; });
+
+      // Enviar a la impresora
+      await enviarBytesBLE(payload);
+
+      // Incrementar contador y limpiar
+      config.ticketCounter = (config.ticketCounter || 1) + 1;
+      localStorage.setItem('costa_cfg', JSON.stringify(config));
+      vaciarCarrito();
+    }
+
+    // --- 4. GESTIÓN DE CARRITO E INTERFAZ ---
+    function renderCatalog() {
+      const c = document.getElementById('catalog-container');
+      c.innerHTML = '';
+      products.forEach(p => {
+        const d = document.createElement('div');
+        d.className = 'prod-btn';
+        d.onclick = () => agregarAlCarrito(p.id);
+        d.innerHTML = `
+          <span class="prod-name">${p.name}</span>
+          <span class="prod-price">$${p.price.toLocaleString('es-CO')}</span>
+        `;
+        c.appendChild(d);
+      });
+    }
+
+    function agregarAlCarrito(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      const exist = cart.find(c => c.id === id);
+      if (exist) exist.qty++;
+      else cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      renderCart();
+    }
+
+    function cambiarCantidad(id, delta) {
+      const item = cart.find(c => c.id === id);
       if (!item) return;
-      item.cant += delta;
-      if (item.cant <= 0) cart = cart.filter(i => i.nombre !== nombre);
-      render();
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+      renderCart();
     }
 
     function vaciarCarrito() {
       cart = [];
-      render();
+      renderCart();
     }
 
-    function render() {
-      const cont = document.getElementById('cart-items');
+    function renderCart() {
+      const cont = document.getElementById('cart-container');
       if (cart.length === 0) {
-        cont.innerHTML = 'Carrito vacío';
-        document.getElementById('total-text').innerText = '$0';
+        cont.innerHTML = 'No hay productos agregados';
+        document.getElementById('total-val').innerText = '$0';
         return;
       }
       cont.innerHTML = '';
       let total = 0;
       cart.forEach(it => {
-        const sub = it.precio * it.cant;
+        const sub = it.price * it.qty;
         total += sub;
         cont.innerHTML += `
           <div class="cart-row">
-            <div><b>${it.nombre}</b><br><small>$${it.precio.toLocaleString('es-CO')}</small></div>
+            <div><b>${it.name}</b><br><small style="color:#64748b;">$${it.price.toLocaleString('es-CO')}</small></div>
             <div class="qty-ctrl">
-              <button class="qty-btn" onclick="cambiarCant('${it.nombre}', -1)">-</button>
-              <span>${it.cant}</span>
-              <button class="qty-btn" onclick="cambiarCant('${it.nombre}', 1)">+</button>
-              <span style="font-weight: bold; margin-left: 8px;">$${sub.toLocaleString('es-CO')}</span>
+              <button class="qty-btn" onclick="cambiarCantidad(${it.id}, -1)">-</button>
+              <span style="font-weight: 700; min-width: 16px; text-align: center;">${it.qty}</span>
+              <button class="qty-btn" onclick="cambiarCantidad(${it.id}, 1)">+</button>
+              <span style="font-weight: 700; margin-left: 6px;">$${sub.toLocaleString('es-CO')}</span>
+              <button class="btn-danger" style="margin-left: 4px;" onclick="cambiarCantidad(${it.id}, -9999)">✕</button>
             </div>
           </div>
         `;
       });
-      document.getElementById('total-text').innerText = `$${total.toLocaleString('es-CO')}`;
+      document.getElementById('total-val').innerText = `$${total.toLocaleString('es-CO')}`;
     }
 
-    async function conectarImpresora() {
-      if (!navigator.bluetooth) {
-        alert('Para usar Bluetooth Web: En Android usa Google Chrome. En iPhone usa el navegador gratuito Bluefy.');
-        return;
-      }
-      try {
-        const device = await navigator.bluetooth.requestDevice({
-          acceptAllDevices: true,
-          optionalServices: [
-            '000018f0-0000-1000-8000-00805f9b34fb',
-            '0000ff00-0000-1000-8000-00805f9b34fb',
-            '49535343-fe7d-4ae5-8fa9-9fafd205e455',
-            'e7810a71-73ae-499d-8c15-faa9aef0c3f2'
-          ]
-        });
-        const server = await device.gatt.connect();
-        const services = await server.getPrimaryServices();
-        for (const s of services) {
-          const chars = await s.getCharacteristics();
-          for (const c of chars) {
-            if (c.properties.write || c.properties.writeWithoutResponse) {
-              bleChar = c;
-              break;
-            }
-          }
-          if (bleChar) break;
-        }
-        document.getElementById('btn-ble').innerText = '✅ ' + (device.name || 'Impresora Conectada');
-        document.getElementById('btn-ble').style.background = '#059669';
-      } catch (e) {
-        alert('Error de conexión: ' + e.message);
+    // --- 5. PANEL DE CONFIGURACIÓN ---
+    function toggleConfig() {
+      const p = document.getElementById('config-panel');
+      const icon = document.getElementById('cfg-icon');
+      if (p.style.display === 'none') {
+        p.style.display = 'block';
+        icon.innerText = '▲';
+      } else {
+        p.style.display = 'none';
+        icon.innerText = '▼';
       }
     }
 
-    async function imprimirFactura() {
-      if (cart.length === 0) return alert('Agrega productos al carrito.');
-      if (!bleChar) {
-        await conectarImpresora();
-        if (!bleChar) return;
-      }
-
-      const encoder = new TextEncoder();
-      let buffer = [];
-      function add(str) { buffer.push(encoder.encode(str)); }
-      function addBytes(arr) { buffer.push(new Uint8Array(arr)); }
-
-      // ESC/POS Comandos (80mm - 48 Columnas)
-      addBytes([0x1B, 0x40]); // Reset
-      addBytes([0x1B, 0x61, 0x01]); // Centrado
-      addBytes([0x1D, 0x21, 0x11]); // Doble tamaño
-      addBytes([0x1B, 0x45, 0x01]); // Negrita ON
-      add('COSTA STORE\n');
-      addBytes([0x1D, 0x21, 0x00]); // Normal
-      addBytes([0x1B, 0x45, 0x00]); // Negrita OFF
-      add('Venta de Mostrador\n');
-      add('================================================\n');
-
-      addBytes([0x1B, 0x61, 0x00]); // Izquierda
-      const now = new Date();
-      const fecha = now.toLocaleDateString('es-CO') + ' ' + now.toLocaleTimeString('es-CO', {hour:'2-digit', minute:'2-digit'});
-      add(`Ticket: #POS-${String(ticketNum++).padStart(4,'0')}       ${fecha}\n`);
-      add('------------------------------------------------\n');
-      add('CANT  DESCRIPCION                          TOTAL\n');
-      add('------------------------------------------------\n');
-
-      let total = 0;
-      cart.forEach(it => {
-        const sub = it.precio * it.cant;
-        total += sub;
-        const cantStr = String(it.cant).padEnd(6, ' ');
-        const descStr = it.nombre.padEnd(28, ' ');
-        const totStr = ('$' + sub.toLocaleString('es-CO')).padStart(14, ' ');
-        add(cantStr + descStr + totStr + '\n');
+    function renderProductEditor() {
+      const ed = document.getElementById('product-editor-list');
+      ed.innerHTML = '';
+      products.forEach((p, idx) => {
+        const row = document.createElement('div');
+        row.style = 'display: flex; gap: 6px; margin-bottom: 6px;';
+        row.innerHTML = `
+          <input type="text" class="input-field" style="flex: 2; margin: 0;" value="${p.name}" onchange="actualizarProd(${idx}, 'name', this.value)">
+          <input type="number" class="input-field" style="flex: 1; margin: 0;" value="${p.price}" onchange="actualizarProd(${idx}, 'price', this.value)">
+          <button class="btn-danger" onclick="eliminarProd(${idx})">✕</button>
+        `;
+        ed.appendChild(row);
       });
-
-      add('================================================\n');
-      addBytes([0x1B, 0x45, 0x01]); // Negrita
-      const totalFinal = ('$' + total.toLocaleString('es-CO')).padStart(33, ' ');
-      add(`TOTAL A PAGAR:${totalFinal}\n`);
-      addBytes([0x1B, 0x45, 0x00]); // Negrita OFF
-      add('Forma de pago:                          Efectivo\n');
-      add('================================================\n');
-
-      addBytes([0x1B, 0x61, 0x01]); // Centrado
-      addBytes([0x1B, 0x45, 0x01]);
-      add('PROMOCION ESPECIAL\n');
-      addBytes([0x1B, 0x45, 0x00]);
-      add('Recuerda que con 5 tirillas acumulas\n');
-      add('un cupon de 25% de descuento.\n\n');
-      add('*** GRACIAS POR SU COMPRA ***\n\n\n\n');
-
-      // Unir y enviar por fragmentos Bluetooth
-      let len = buffer.reduce((a, b) => a + b.length, 0);
-      let out = new Uint8Array(len);
-      let off = 0;
-      buffer.forEach(b => { out.set(b, off); off += b.length; });
-
-      for (let i = 0; i < out.length; i += 100) {
-        const chunk = out.slice(i, i + 100);
-        if (bleChar.properties.writeWithoutResponse) await bleChar.writeValueWithoutResponse(chunk);
-        else await bleChar.writeValue(chunk);
-        await new Promise(r => setTimeout(r, 20));
-      }
-
-      vaciarCarrito();
     }
+
+    function actualizarProd(idx, key, val) {
+      if (key === 'price') val = Number(val) || 0;
+      products[idx][key] = val;
+      localStorage.setItem('costa_prods', JSON.stringify(products));
+      renderCatalog();
+    }
+
+    function eliminarProd(idx) {
+      products.splice(idx, 1);
+      localStorage.setItem('costa_prods', JSON.stringify(products));
+      renderProductEditor();
+      renderCatalog();
+    }
+
+    function agregarProductoNuevo() {
+      const nIn = document.getElementById('new-p-name');
+      const pIn = document.getElementById('new-p-price');
+      const name = nIn.value.trim();
+      const price = Number(pIn.value) || 50000;
+      if (!name) return alert('Ingresa un nombre');
+      products.push({ id: Date.now(), name, price });
+      localStorage.setItem('costa_prods', JSON.stringify(products));
+      nIn.value = '';
+      pIn.value = '';
+      renderProductEditor();
+      renderCatalog();
+    }
+
+    function guardarConfiguracion() {
+      config.name = document.getElementById('cfg-store-name').value.trim() || "Costa Store";
+      config.phone = document.getElementById('cfg-phone').value.trim();
+      config.address = document.getElementById('cfg-address').value.trim();
+      localStorage.setItem('costa_cfg', JSON.stringify(config));
+      alert('Configuración guardada.');
+      toggleConfig();
+    }
+
+    window.onload = function() {
+      document.getElementById('cfg-store-name').value = config.name || "Costa Store";
+      document.getElementById('cfg-phone').value = config.phone || "";
+      document.getElementById('cfg-address').value = config.address || "";
+      renderCatalog();
+      renderProductEditor();
+    };
   </script>
 </body>
-</html>
+        </html>
+  
