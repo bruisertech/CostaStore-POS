@@ -2,150 +2,417 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Costa Store - POS 80mm</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Costa Store</title>
   <style>
     :root {
-      --primary: #0f172a;
-      --accent: #2563eb;
-      --success: #059669;
-      --bg: #f8fafc;
+      --bg: #f5f5f7;
       --card: #ffffff;
-      --border: #e2e8f0;
+      --text-main: #1d1d1f;
+      --text-secondary: #86868b;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --success: #34c759;
+      --danger: #ff3b30;
+      --border-subtle: rgba(0, 0, 0, 0.05);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--primary); padding: 12px; max-width: 500px; margin: 0 auto; }
     
-    .card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border); }
-    h2, h3 { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
 
-    /* Barra de estado Bluetooth */
-    .status-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .status-info { display: flex; align-items: center; font-size: 13px; font-weight: 600; }
-    .dot { height: 10px; width: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; background: #ef4444; }
-    .dot.connected { background: #10b981; }
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      padding: 16px 14px 40px 14px;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
 
-    /* Botones */
-    button { cursor: pointer; border: none; border-radius: 8px; font-weight: 600; transition: opacity 0.15s; }
-    button:active { opacity: 0.8; }
-    .btn-blue { background: var(--accent); color: #fff; padding: 10px 14px; font-size: 13px; }
-    .btn-green { background: var(--success); color: #fff; padding: 14px; width: 100%; font-size: 16px; font-weight: 700; }
-    .btn-gray { background: #64748b; color: #fff; padding: 8px 12px; font-size: 12px; }
-    .btn-danger { background: #ef4444; color: #fff; padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+    /* Header & Branding */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 4px 2px;
+    }
+    .brand-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text-main);
+    }
+    
+    /* Card Container */
+    .apple-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-subtle);
+    }
 
-    /* Inputs y Formularios */
-    .input-field { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 8px; font-size: 13.5px; background: #fff; }
-    .form-group { margin-bottom: 8px; }
-    .form-label { font-size: 12px; font-weight: 700; color: #475569; display: block; margin-bottom: 3px; }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      letter-spacing: -0.2px;
+    }
 
-    /* Catálogo */
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .prod-btn { background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; user-select: none; }
-    .prod-btn:active { background: #e2e8f0; transform: scale(0.98); }
-    .prod-name { font-weight: 700; font-size: 14px; display: block; }
-    .prod-price { color: var(--success); font-size: 13px; font-weight: 700; margin-top: 4px; display: block; }
+    /* Bluetooth Status Pill */
+    .ble-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .ble-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+    }
+    .ble-dot.connected {
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(52, 199, 89, 0.5);
+    }
 
-    /* Carrito */
-    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
-    .qty-ctrl { display: flex; align-items: center; gap: 6px; }
-    .qty-btn { background: #e2e8f0; width: 28px; height: 28px; border-radius: 6px; font-size: 15px; font-weight: 700; }
-    .total-box { display: flex; justify-content: space-between; font-size: 19px; font-weight: 800; margin: 12px 0; padding: 10px 12px; background: #f1f5f9; border-radius: 8px; }
+    /* Buttons */
+    button {
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+      user-select: none;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
 
-    .logo-preview { max-width: 90px; max-height: 90px; border-radius: 50%; display: block; margin: 6px auto; border: 2px solid #cbd5e1; }
-    .collapsible { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .btn-apple-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 13.5px;
+    }
+    .btn-apple-secondary {
+      background: #e8e8ed;
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+    }
+    .btn-checkout {
+      background: var(--text-main);
+      color: #fff;
+      padding: 16px;
+      border-radius: 18px;
+      font-size: 16px;
+      font-weight: 600;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+    .btn-clear {
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+
+    /* Inputs estilo iOS */
+    .ios-input-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .ios-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ios-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-left: 2px;
+    }
+    .ios-input, .ios-select {
+      background: #f5f5f7;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    .ios-input:focus, .ios-select:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .product-card {
+      background: #fbfbfd;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 84px;
+      transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .product-card:active {
+      transform: scale(0.96);
+      background: #f0f0f4;
+    }
+    .product-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+    .product-price {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 8px;
+    }
+
+    /* Cart Items */
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid #f0f0f4;
+    }
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+    .cart-item-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .cart-item-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    
+    /* Stepper iOS */
+    .ios-stepper {
+      display: flex;
+      align-items: center;
+      background: #f0f0f4;
+      border-radius: 10px;
+      padding: 2px;
+    }
+    .stepper-btn {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .stepper-val {
+      font-size: 13.5px;
+      font-weight: 600;
+      min-width: 26px;
+      text-align: center;
+    }
+
+    /* Total Summary */
+    .total-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 14px 4px 6px 4px;
+    }
+    .total-label {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .total-amount {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text-main);
+    }
+
+    /* Settings Panel */
+    .settings-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 4px 0;
+    }
+    .logo-preview-img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin: 10px auto;
+      display: block;
+      border: 1px solid var(--border-subtle);
+    }
   </style>
 </head>
 <body>
 
-  <!-- Conexión Bluetooth -->
-  <div class="card">
-    <div class="status-bar">
-      <div class="status-info">
-        <span id="ble-dot" class="dot"></span>
-        <span id="ble-name">Desconectado</span>
-      </div>
-      <div style="display: flex; gap: 6px;">
-        <button class="btn-blue" id="btn-connect" onclick="conectarImpresora()">🔌 Conectar</button>
-        <button class="btn-gray" onclick="testImpresionRapida()">⚡ Test</button>
-      </div>
+  <!-- Top Bar -->
+  <div class="app-header">
+    <h1 class="brand-title">Costa Store</h1>
+    <div class="ble-status-pill">
+      <span id="ble-dot" class="ble-dot"></span>
+      <span id="ble-name">Desconectada</span>
     </div>
   </div>
 
-  <!-- Datos de la Venta (Vendedor y Cliente) -->
-  <div class="card">
-    <h2>👤 Datos de la Venta</h2>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-      <div class="form-group">
-        <label class="form-label">Vendedor / Tendero:</label>
-        <select id="sale-seller" class="input-field"></select>
+  <!-- Conexión Bluetooth -->
+  <div class="apple-card">
+    <div style="display: flex; gap: 8px;">
+      <button class="btn-apple-primary" style="flex: 2;" id="btn-connect" onclick="conectarImpresora()">
+        🔌 Conectar Impresora
+      </button>
+      <button class="btn-apple-secondary" style="flex: 1;" onclick="testImpresionRapida()">
+        ⚡ Test
+      </button>
+    </div>
+  </div>
+
+  <!-- Vendedor & Cliente -->
+  <div class="apple-card">
+    <div class="ios-input-group">
+      <div class="ios-field">
+        <label class="ios-label">Vendedor</label>
+        <select id="sale-seller" class="ios-select"></select>
       </div>
-      <div class="form-group">
-        <label class="form-label">Cliente (Opcional):</label>
-        <input type="text" id="sale-client" class="input-field" placeholder="Mostrador">
+      <div class="ios-field">
+        <label class="ios-label">Cliente (Opcional)</label>
+        <input type="text" id="sale-client" class="ios-input" placeholder="Mostrador">
       </div>
     </div>
   </div>
 
   <!-- Catálogo -->
-  <div class="card">
-    <h2>🛍️ Catálogo Rápido</h2>
-    <div class="grid" id="catalog-container"></div>
+  <div class="apple-card">
+    <div class="section-header">
+      <span class="section-title">Productos</span>
+      <span style="font-size: 12px; color: var(--text-secondary);">$50.000 COP</span>
+    </div>
+    <div class="product-grid" id="catalog-container"></div>
   </div>
 
-  <!-- Carrito / Venta -->
-  <div class="card">
-    <h2>🛒 Ticket de Venta</h2>
-    <div id="cart-container" style="color: #94a3b8; font-size: 13px; text-align: center; padding: 12px 0;">No hay productos agregados</div>
+  <!-- Ticket / Venta -->
+  <div class="apple-card">
+    <div class="section-header">
+      <span class="section-title">Resumen de Venta</span>
+      <button class="btn-clear" onclick="vaciarCarrito()">Vaciar</button>
+    </div>
     
-    <div class="total-box">
-      <span>TOTAL:</span>
-      <span id="total-val">$0</span>
+    <div id="cart-container" style="padding: 10px 0; text-align: center; color: var(--text-secondary); font-size: 13.5px;">
+      No hay artículos seleccionados
     </div>
 
-    <div style="display: flex; gap: 8px;">
-      <button class="btn-gray" style="flex: 1;" onclick="vaciarCarrito()">🗑️ Vaciar</button>
-      <button class="btn-green" style="flex: 2; margin: 0;" onclick="imprimirFacturaCompleta()">🖨️ COBRAR E IMPRIMIR</button>
+    <div class="total-container">
+      <span class="total-label">Total a pagar</span>
+      <span class="total-amount" id="total-val">$0</span>
+    </div>
+
+    <div style="margin-top: 14px;">
+      <button class="btn-checkout" onclick="imprimirFacturaCompleta()">
+        🖨️ Cobrar e Imprimir
+      </button>
     </div>
   </div>
 
-  <!-- Configuración -->
-  <div class="card">
-    <div class="collapsible" onclick="toggleConfig()">
-      <h2>⚙️ Configuración, Logo y Vendedores</h2>
-      <span id="cfg-icon">▼</span>
+  <!-- Configuración / Ajustes -->
+  <div class="apple-card">
+    <div class="settings-toggle" onclick="toggleConfig()">
+      <span>⚙️ Ajustes de Tienda & Logo</span>
+      <span id="cfg-icon" style="font-size: 11px;">▼</span>
     </div>
-    <div id="config-panel" style="display: none; margin-top: 10px;">
-      <label class="form-label">Logo de Costa Store (Imagen):</label>
-      <input type="file" id="logo-file-input" class="input-field" accept="image/*" onchange="procesarLogo(event)">
-      <div id="logo-preview-box" style="text-align: center; margin-bottom: 8px;"></div>
-
-      <label class="form-label">Nombre Tienda:</label>
-      <input type="text" id="cfg-store-name" class="input-field" value="COSTA STORE">
-
-      <label class="form-label">Teléfono / WhatsApp:</label>
-      <input type="text" id="cfg-phone" class="input-field" placeholder="Ej: 320 123 4567">
-
-      <label class="form-label">Dirección:</label>
-      <input type="text" id="cfg-address" class="input-field" placeholder="Ej: Calle Principal # 10 - 20">
-
-      <label class="form-label">Lista de Vendedores (separados por coma):</label>
-      <input type="text" id="cfg-sellers" class="input-field" value="Daniel, Vendedor 1, Mostrador">
-
-      <h3 style="margin-top: 12px;">Editar Precios / Inventario</h3>
-      <div id="product-editor-list"></div>
-
-      <div style="display: flex; gap: 6px; margin-top: 6px;">
-        <input type="text" id="new-p-name" class="input-field" placeholder="Nombre" style="flex: 2; margin: 0;">
-        <input type="number" id="new-p-price" class="input-field" placeholder="Precio" style="flex: 1; margin: 0;">
-        <button class="btn-blue" onclick="agregarProductoNuevo()">+ Añadir</button>
+    
+    <div id="config-panel" style="display: none; margin-top: 14px;">
+      <div class="ios-field" style="margin-bottom: 10px;">
+        <label class="ios-label">Logo Oficial</label>
+        <input type="file" id="logo-file-input" class="ios-input" accept="image/*" onchange="procesarLogo(event)">
+        <div id="logo-preview-box"></div>
       </div>
 
-      <button class="btn-blue" style="width: 100%; margin-top: 12px;" onclick="guardarConfiguracion()">💾 Guardar Configuración</button>
+      <div class="ios-field" style="margin-bottom: 10px;">
+        <label class="ios-label">Teléfono / WhatsApp</label>
+        <input type="text" id="cfg-phone" class="ios-input" placeholder="Ej: 320 123 4567">
+      </div>
+
+      <div class="ios-field" style="margin-bottom: 10px;">
+        <label class="ios-label">Dirección Local</label>
+        <input type="text" id="cfg-address" class="ios-input" placeholder="Ej: Calle 10 # 5 - 20">
+      </div>
+
+      <div class="ios-field" style="margin-bottom: 14px;">
+        <label class="ios-label">Vendedores (Separados por coma)</label>
+        <input type="text" id="cfg-sellers" class="ios-input" value="Daniel, Vendedor 1, Mostrador">
+      </div>
+
+      <button class="btn-apple-primary" style="width: 100%; padding: 12px;" onclick="guardarConfiguracion()">
+        Guardar Cambios
+      </button>
     </div>
   </div>
 
   <script>
-    // --- 1. PRODUCTOS Y CONFIGURACIÓN ---
+    // --- DATOS Y PRODUCTOS ---
     const DEFAULT_PRODUCTS = [
       { id: 1, name: "Camisa", price: 50000 },
       { id: 2, name: "Camisa hombre", price: 50000 },
@@ -164,7 +431,7 @@
     let logoBase64 = localStorage.getItem('costa_logo') || "";
     let cart = [];
 
-    // --- 2. MOTOR BLUETOOTH BLE ---
+    // --- MOTOR BLUETOOTH BLE ---
     const KNOWN_PRINT_SERVICES = [
       { s: '000018f0-0000-1000-8000-00805f9b34fb', c: '00002af1-0000-1000-8000-00805f9b34fb' },
       { s: '0000ff00-0000-1000-8000-00805f9b34fb', c: '0000ff02-0000-1000-8000-00805f9b34fb' },
@@ -184,7 +451,6 @@
 
       try {
         const optionalServices = KNOWN_PRINT_SERVICES.map(k => k.s);
-
         bleDevice = await navigator.bluetooth.requestDevice({
           acceptAllDevices: true,
           optionalServices: optionalServices
@@ -219,9 +485,7 @@
           }
         }
 
-        if (!blePrintChar) {
-          throw new Error('No se encontró el canal de impresión.');
-        }
+        if (!blePrintChar) throw new Error('Canal de impresión no detectado.');
 
         document.getElementById('ble-dot').classList.add('connected');
         document.getElementById('ble-name').innerText = bleDevice.name || 'JAL-880L Conectada';
@@ -229,7 +493,7 @@
         return true;
       } catch (err) {
         console.error(err);
-        alert('Error al conectar: ' + err.message);
+        alert('Error de conexión: ' + err.message);
         return false;
       }
     }
@@ -256,51 +520,48 @@
       const encoder = new TextEncoder();
       const test = new Uint8Array([
         0x1B, 0x40,
-        0x1B, 0x61, 0x01,
         0x1B, 0x45, 0x01,
-        ...encoder.encode("COSTA STORE\nTEST OK\n\n\n\n"),
+        ...encoder.encode("================================\n================================\n          TEST OK\n================================\n\n\n\n"),
         0x1B, 0x45, 0x00
       ]);
       await enviarBytesBLE(test);
     }
 
-    // --- 3. CONVERTIDOR DE LOGO A BITMAP ESC/POS (GS v 0) ---
-    async function generarBytesLogo(base64Url, targetWidth = 192) {
+    // --- CONVERTIDOR DE LOGO (384 PUNTOS) ---
+    async function generarBytesLogo(base64Url, targetWidth = 340) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
           const ctx = canvas.getContext('2d');
           
-          const scale = targetWidth / img.width;
-          const targetHeight = Math.round(img.height * scale);
+          const fullWidth = 384;
+          const renderWidth = Math.min(targetWidth, fullWidth);
+          const scale = renderWidth / img.width;
+          const renderHeight = Math.round(img.height * scale);
           
-          // Ancho calibrado en 256 puntos (32 bytes) para centrar la imagen
-          const fullWidth = 256;
           canvas.width = fullWidth;
-          canvas.height = targetHeight;
+          canvas.height = renderHeight;
           
           ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, fullWidth, targetHeight);
+          ctx.fillRect(0, 0, fullWidth, renderHeight);
           
-          // Dibujar la imagen centrada
-          const offsetX = Math.floor((fullWidth - targetWidth) / 2);
-          ctx.drawImage(img, offsetX, 0, targetWidth, targetHeight);
+          const offsetX = Math.floor((fullWidth - renderWidth) / 2);
+          ctx.drawImage(img, offsetX, 0, renderWidth, renderHeight);
           
-          const imgData = ctx.getImageData(0, 0, fullWidth, targetHeight);
+          const imgData = ctx.getImageData(0, 0, fullWidth, renderHeight);
           const pixels = imgData.data;
           
           const widthBytes = fullWidth / 8;
           const xL = widthBytes % 256;
           const xH = Math.floor(widthBytes / 256);
-          const yL = targetHeight % 256;
-          const yH = Math.floor(targetHeight / 256);
+          const yL = renderHeight % 256;
+          const yH = Math.floor(renderHeight / 256);
           
-          // Comando GS v 0 (Modo Raster Bitmap)
           const header = [0x1D, 0x76, 0x30, 0x00, xL, xH, yL, yH];
           const raster = [];
           
-          for (let y = 0; y < targetHeight; y++) {
+          for (let y = 0; y < renderHeight; y++) {
             for (let b = 0; b < widthBytes; b++) {
               let byteVal = 0;
               for (let bit = 0; bit < 8; bit++) {
@@ -312,8 +573,7 @@
                 const a = pixels[idx + 3];
                 
                 const lum = (r * 0.299 + g * 0.587 + bVal * 0.114);
-                // Si es color oscuro y no es fondo blanco/transparente
-                if (a > 60 && lum < 185) {
+                if (a > 50 && lum < 185) {
                   byteVal |= (1 << (7 - bit));
                 }
               }
@@ -327,9 +587,9 @@
       });
     }
 
-    // --- 4. GENERADOR DE FACTURA CALIBRADA ---
+    // --- IMPRESIÓN DE FACTURA 32 COLUMNAS ---
     async function imprimirFacturaCompleta() {
-      if (cart.length === 0) return alert('Agrega al menos un producto al ticket.');
+      if (cart.length === 0) return alert('Agrega al menos un artículo.');
 
       const W = 32;
       const encoder = new TextEncoder();
@@ -337,6 +597,12 @@
 
       function txt(s) { parts.push(encoder.encode(s)); }
       function cmd(arr) { parts.push(new Uint8Array(arr)); }
+
+      function centrar(str) {
+        const len = str.length;
+        const esp = Math.max(0, Math.floor((W - len) / 2));
+        return ' '.repeat(esp) + str + '\n';
+      }
 
       function col2(izq, der) {
         let esp = W - izq.length - der.length;
@@ -353,33 +619,30 @@
 
       // 1. Reset
       cmd([0x1B, 0x40]);
+      cmd([0x1B, 0x61, 0x00]);
 
-      // 2. Imprimir Logo si existe
+      // 2. Doble línea superior
+      txt('='.repeat(W) + '\n');
+      txt('='.repeat(W) + '\n');
+
+      // 3. Logo centrado
       if (logoBase64) {
-        const logoBytes = await generarBytesLogo(logoBase64, 192);
+        const logoBytes = await generarBytesLogo(logoBase64, 340);
         if (logoBytes.length > 0) {
           parts.push(logoBytes);
           txt('\n');
         }
       }
 
-      // 3. Encabezado Tienda
-      cmd([0x1B, 0x61, 0x01]); // Centrado
-      cmd([0x1B, 0x45, 0x01]); // Negrita
-      cmd([0x1D, 0x21, 0x01]); // Doble alto
-      txt((config.name || "COSTA STORE").trim() + '\n');
-      
-      cmd([0x1D, 0x21, 0x00]); // Normal
-      cmd([0x1B, 0x45, 0x00]);
-      if (config.address) txt(config.address.trim() + '\n');
-      if (config.phone) txt('Tel: ' + config.phone.trim() + '\n');
+      // 4. Datos adicionales de tienda
+      if (config.address) txt(centrar(config.address.trim()));
+      if (config.phone) txt(centrar('Tel: ' + config.phone.trim()));
       txt('='.repeat(W) + '\n');
 
-      // 4. Datos de la Venta (Vendedor y Cliente)
-      cmd([0x1B, 0x61, 0x00]); // Izquierda
+      // 5. Info de Venta
       const now = new Date();
       const fechaStr = now.toLocaleDateString('es-CO');
-      const horaStr = now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+      const horaStr = now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', hour12: true });
       const numTicket = '#POS-' + String(config.ticketCounter || 1).padStart(4, '0');
       
       const vendedorSel = document.getElementById('sale-seller').value || "Daniel";
@@ -391,10 +654,10 @@
       txt('Cliente : ' + clienteInput.substring(0, 22) + '\n');
       txt('-'.repeat(W) + '\n');
 
-      // 5. Tabla de Productos con espacio
-      cmd([0x1B, 0x45, 0x01]); // Negrita
+      // 6. Tabla de Productos
+      cmd([0x1B, 0x45, 0x01]);
       txt(colItem('CANT', 'DESCRIPCION', 'TOTAL'));
-      cmd([0x1B, 0x45, 0x00]); // Normal
+      cmd([0x1B, 0x45, 0x00]);
       txt('-'.repeat(W) + '\n');
 
       let total = 0;
@@ -406,25 +669,26 @@
 
       txt('='.repeat(W) + '\n');
 
-      // 6. Totales
-      cmd([0x1B, 0x45, 0x01]); // Negrita
+      // 7. Total
+      cmd([0x1B, 0x45, 0x01]);
       txt(col2('TOTAL A PAGAR:', '$' + total.toLocaleString('es-CO')));
       cmd([0x1B, 0x45, 0x00]);
       txt(col2('Forma de pago:', 'Efectivo'));
       txt('='.repeat(W) + '\n');
 
-      // 7. Pie de Página y Promoción
-      cmd([0x1B, 0x61, 0x01]); // Centrado
+      // 8. Pie y Promoción
       cmd([0x1B, 0x45, 0x01]);
-      txt('PROMOCION ESPECIAL\n');
+      txt(centrar('PROMOCION ESPECIAL'));
       cmd([0x1B, 0x45, 0x00]);
-      txt('Por cada 5 tirillas\n');
-      txt('acumulas un cupon de\n');
+      txt(centrar('Por cada 5 tirillas'));
+      txt(centrar('acumulas un cupon de'));
       cmd([0x1B, 0x45, 0x01]);
-      txt('25% DE DESCUENTO\n');
+      txt(centrar('25% DE DESCUENTO'));
       cmd([0x1B, 0x45, 0x00]);
-      txt('en tu proxima compra.\n\n');
-      txt('*** GRACIAS POR SU COMPRA ***\n\n\n\n');
+      txt(centrar('en tu proxima compra.'));
+      txt('\n');
+      txt(centrar('*** GRACIAS POR SU COMPRA ***'));
+      txt('\n\n\n\n');
 
       let totalLen = parts.reduce((a, b) => a + b.length, 0);
       let payload = new Uint8Array(totalLen);
@@ -439,7 +703,7 @@
       vaciarCarrito();
     }
 
-    // --- 5. GESTIÓN DE LOGO, CARRITO Y CONFIGURACIÓN ---
+    // --- INTERFAZ ---
     function procesarLogo(event) {
       const file = event.target.files[0];
       if (file) {
@@ -448,7 +712,6 @@
           logoBase64 = e.target.result;
           localStorage.setItem('costa_logo', logoBase64);
           mostrarPreviewLogo();
-          alert('¡Logo de Costa Store guardado correctamente!');
         };
         reader.readAsDataURL(file);
       }
@@ -457,9 +720,9 @@
     function mostrarPreviewLogo() {
       const box = document.getElementById('logo-preview-box');
       if (logoBase64) {
-        box.innerHTML = `<img src="${logoBase64}" class="logo-preview"><br><small style="color:#059669; font-weight:700;">Logo cargado</small>`;
+        box.innerHTML = `<img src="${logoBase64}" class="logo-preview-img">`;
       } else {
-        box.innerHTML = `<small style="color:#94a3b8;">Sin logo cargado</small>`;
+        box.innerHTML = '';
       }
     }
 
@@ -480,11 +743,11 @@
       c.innerHTML = '';
       products.forEach(p => {
         const d = document.createElement('div');
-        d.className = 'prod-btn';
+        d.className = 'product-card';
         d.onclick = () => agregarAlCarrito(p.id);
         d.innerHTML = `
-          <span class="prod-name">${p.name}</span>
-          <span class="prod-price">$${p.price.toLocaleString('es-CO')}</span>
+          <div class="product-name">${p.name}</div>
+          <div class="product-price">$${p.price.toLocaleString('es-CO')}</div>
         `;
         c.appendChild(d);
       });
@@ -515,7 +778,7 @@
     function renderCart() {
       const cont = document.getElementById('cart-container');
       if (cart.length === 0) {
-        cont.innerHTML = 'No hay productos agregados';
+        cont.innerHTML = 'No hay artículos seleccionados';
         document.getElementById('total-val').innerText = '$0';
         return;
       }
@@ -525,14 +788,15 @@
         const sub = it.price * it.qty;
         total += sub;
         cont.innerHTML += `
-          <div class="cart-row">
-            <div><b>${it.name}</b><br><small style="color:#64748b;">$${it.price.toLocaleString('es-CO')}</small></div>
-            <div class="qty-ctrl">
-              <button class="qty-btn" onclick="cambiarCantidad(${it.id}, -1)">-</button>
-              <span style="font-weight: 700; min-width: 16px; text-align: center;">${it.qty}</span>
-              <button class="qty-btn" onclick="cambiarCantidad(${it.id}, 1)">+</button>
-              <span style="font-weight: 700; margin-left: 6px;">$${sub.toLocaleString('es-CO')}</span>
-              <button class="btn-danger" style="margin-left: 4px;" onclick="cambiarCantidad(${it.id}, -9999)">✕</button>
+          <div class="cart-item">
+            <div>
+              <div class="cart-item-title">${it.name}</div>
+              <div class="cart-item-sub">$${it.price.toLocaleString('es-CO')} c/u</div>
+            </div>
+            <div class="ios-stepper">
+              <button class="stepper-btn" onclick="cambiarCantidad(${it.id}, -1)">-</button>
+              <span class="stepper-val">${it.qty}</span>
+              <button class="stepper-btn" onclick="cambiarCantidad(${it.id}, 1)">+</button>
             </div>
           </div>
         `;
@@ -552,72 +816,25 @@
       }
     }
 
-    function renderProductEditor() {
-      const ed = document.getElementById('product-editor-list');
-      ed.innerHTML = '';
-      products.forEach((p, idx) => {
-        const row = document.createElement('div');
-        row.style = 'display: flex; gap: 6px; margin-bottom: 6px;';
-        row.innerHTML = `
-          <input type="text" class="input-field" style="flex: 2; margin: 0;" value="${p.name}" onchange="actualizarProd(${idx}, 'name', this.value)">
-          <input type="number" class="input-field" style="flex: 1; margin: 0;" value="${p.price}" onchange="actualizarProd(${idx}, 'price', this.value)">
-          <button class="btn-danger" onclick="eliminarProd(${idx})">✕</button>
-        `;
-        ed.appendChild(row);
-      });
-    }
-
-    function actualizarProd(idx, key, val) {
-      if (key === 'price') val = Number(val) || 0;
-      products[idx][key] = val;
-      localStorage.setItem('costa_prods', JSON.stringify(products));
-      renderCatalog();
-    }
-
-    function eliminarProd(idx) {
-      products.splice(idx, 1);
-      localStorage.setItem('costa_prods', JSON.stringify(products));
-      renderProductEditor();
-      renderCatalog();
-    }
-
-    function agregarProductoNuevo() {
-      const nIn = document.getElementById('new-p-name');
-      const pIn = document.getElementById('new-p-price');
-      const name = nIn.value.trim();
-      const price = Number(pIn.value) || 50000;
-      if (!name) return alert('Ingresa un nombre');
-      products.push({ id: Date.now(), name, price });
-      localStorage.setItem('costa_prods', JSON.stringify(products));
-      nIn.value = '';
-      pIn.value = '';
-      renderProductEditor();
-      renderCatalog();
-    }
-
     function guardarConfiguracion() {
-      config.name = document.getElementById('cfg-store-name').value.trim() || "COSTA STORE";
       config.phone = document.getElementById('cfg-phone').value.trim();
       config.address = document.getElementById('cfg-address').value.trim();
-      
       const sellersTxt = document.getElementById('cfg-sellers').value.trim();
       config.sellers = sellersTxt.split(',').map(s => s.trim()).filter(s => s.length > 0);
 
       localStorage.setItem('costa_cfg', JSON.stringify(config));
       renderSellers();
-      alert('Configuración guardada correctamente.');
+      alert('Configuración guardada.');
       toggleConfig();
     }
 
     window.onload = function() {
-      document.getElementById('cfg-store-name').value = config.name || "COSTA STORE";
       document.getElementById('cfg-phone').value = config.phone || "";
       document.getElementById('cfg-address').value = config.address || "";
       document.getElementById('cfg-sellers').value = (config.sellers || ["Daniel", "Vendedor 1", "Mostrador"]).join(', ');
       mostrarPreviewLogo();
       renderSellers();
       renderCatalog();
-      renderProductEditor();
     };
   </script>
 </body>
