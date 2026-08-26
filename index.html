@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Costa Store</title>
+  <title>Costa Store POS</title>
   <style>
     :root {
       --bg: #f5f5f7;
@@ -11,7 +11,6 @@
       --text-main: #1d1d1f;
       --text-secondary: #86868b;
       --accent: #0071e3;
-      --accent-hover: #0077ed;
       --success: #34c759;
       --danger: #ff3b30;
       --border-subtle: rgba(0, 0, 0, 0.05);
@@ -30,19 +29,19 @@
     body {
       background-color: var(--bg);
       color: var(--text-main);
-      padding: 16px 14px 40px 14px;
+      padding: 14px 14px 40px 14px;
       max-width: 480px;
       margin: 0 auto;
       min-height: 100vh;
     }
 
-    /* Header & Branding */
+    /* Top Bar & Segmented Tabs */
     .app-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
-      padding: 4px 2px;
+      margin-bottom: 12px;
+      padding: 2px 4px;
     }
     .brand-title {
       font-size: 22px;
@@ -51,12 +50,38 @@
       color: var(--text-main);
     }
     
-    /* Card Container */
+    /* Segmented Control iOS */
+    .segmented-control {
+      display: flex;
+      background: #e8e8ed;
+      padding: 3px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .segment-btn {
+      flex: 1;
+      padding: 8px 0;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .segment-btn.active {
+      background: #fff;
+      color: var(--text-main);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Cards */
     .apple-card {
       background: var(--card);
       border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
       box-shadow: var(--shadow-sm);
       border: 1px solid var(--border-subtle);
     }
@@ -65,7 +90,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .section-title {
       font-size: 15px;
@@ -74,17 +99,17 @@
       letter-spacing: -0.2px;
     }
 
-    /* Bluetooth Status Pill */
+    /* Status Pill */
     .ble-status-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #f1f5f9;
+      background: #e8e8ed;
       padding: 6px 12px;
       border-radius: 20px;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
     }
     .ble-dot {
       width: 8px;
@@ -94,7 +119,7 @@
     }
     .ble-dot.connected {
       background: var(--success);
-      box-shadow: 0 0 8px rgba(52, 199, 89, 0.5);
+      box-shadow: 0 0 8px rgba(52, 199, 89, 0.6);
     }
 
     /* Buttons */
@@ -102,7 +127,7 @@
       border: none;
       cursor: pointer;
       font-weight: 600;
-      transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+      transition: all 0.15s ease;
       user-select: none;
     }
     button:active {
@@ -112,52 +137,47 @@
     .btn-apple-primary {
       background: var(--accent);
       color: #fff;
-      padding: 10px 16px;
-      border-radius: 14px;
-      font-size: 13.5px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
     }
     .btn-apple-secondary {
       background: #e8e8ed;
       color: var(--text-main);
-      padding: 10px 14px;
-      border-radius: 14px;
-      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
     }
     .btn-checkout {
       background: var(--text-main);
       color: #fff;
       padding: 16px;
-      border-radius: 18px;
+      border-radius: 16px;
       font-size: 16px;
       font-weight: 600;
       width: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
     }
     .btn-clear {
       background: transparent;
       color: var(--text-secondary);
       font-size: 13px;
-      padding: 6px 10px;
-      border-radius: 10px;
+      padding: 4px 8px;
     }
 
-    /* Inputs estilo iOS */
+    /* Form Fields */
     .ios-input-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
     .ios-field {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
     .ios-label {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text-secondary);
       text-transform: uppercase;
@@ -168,11 +188,10 @@
       background: #f5f5f7;
       border: 1px solid transparent;
       border-radius: 12px;
-      padding: 11px 12px;
-      font-size: 14px;
+      padding: 10px 12px;
+      font-size: 13.5px;
       color: var(--text-main);
       outline: none;
-      transition: border-color 0.2s;
       width: 100%;
     }
     .ios-input:focus, .ios-select:focus {
@@ -184,36 +203,30 @@
     .product-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
     .product-card {
       background: #fbfbfd;
       border: 1px solid rgba(0, 0, 0, 0.04);
       border-radius: 16px;
-      padding: 14px 12px;
-      text-align: left;
+      padding: 12px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 84px;
-      transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
-    }
-    .product-card:active {
-      transform: scale(0.96);
-      background: #f0f0f4;
+      min-height: 80px;
     }
     .product-name {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 600;
       color: var(--text-main);
-      line-height: 1.25;
+      line-height: 1.2;
     }
     .product-price {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--accent);
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     /* Cart Items */
@@ -221,24 +234,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 11px 0;
+      padding: 10px 0;
       border-bottom: 1px solid #f0f0f4;
     }
-    .cart-item:last-child {
-      border-bottom: none;
-    }
-    .cart-item-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-    .cart-item-sub {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-item-title { font-size: 14px; font-weight: 600; }
+    .cart-item-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
     
-    /* Stepper iOS */
     .ios-stepper {
       display: flex;
       align-items: center;
@@ -247,8 +249,8 @@
       padding: 2px;
     }
     .stepper-btn {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -259,57 +261,63 @@
       color: var(--text-main);
       box-shadow: 0 1px 3px rgba(0,0,0,0.06);
     }
-    .stepper-val {
-      font-size: 13.5px;
-      font-weight: 600;
-      min-width: 26px;
-      text-align: center;
-    }
+    .stepper-val { font-size: 13px; font-weight: 600; min-width: 24px; text-align: center; }
 
-    /* Total Summary */
     .total-container {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      padding: 14px 4px 6px 4px;
+      padding: 12px 4px 4px 4px;
     }
-    .total-label {
-      font-size: 14px;
+    .total-label { font-size: 13.5px; color: var(--text-secondary); font-weight: 500; }
+    .total-amount { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+
+    /* Sales History Cards */
+    .history-card {
+      background: #fbfbfd;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .history-items-list {
+      font-size: 12px;
       color: var(--text-secondary);
-      font-weight: 500;
+      line-height: 1.4;
+      margin-bottom: 8px;
     }
-    .total-amount {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      color: var(--text-main);
+    .history-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 6px;
+      border-top: 1px solid #f0f0f4;
     }
 
-    /* Settings Panel */
-    .settings-toggle {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      padding: 4px 0;
-    }
     .logo-preview-img {
-      width: 80px;
-      height: 80px;
+      width: 70px;
+      height: 70px;
       border-radius: 50%;
       object-fit: cover;
-      margin: 10px auto;
+      margin: 8px auto;
       display: block;
       border: 1px solid var(--border-subtle);
     }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
   </style>
 </head>
 <body>
 
-  <!-- Top Bar -->
+  <!-- App Header -->
   <div class="app-header">
     <h1 class="brand-title">Costa Store</h1>
     <div class="ble-status-pill">
@@ -318,101 +326,136 @@
     </div>
   </div>
 
-  <!-- Conexión Bluetooth -->
-  <div class="apple-card">
-    <div style="display: flex; gap: 8px;">
-      <button class="btn-apple-primary" style="flex: 2;" id="btn-connect" onclick="conectarImpresora()">
-        🔌 Conectar Impresora
-      </button>
-      <button class="btn-apple-secondary" style="flex: 1;" onclick="testImpresionRapida()">
-        ⚡ Test
-      </button>
-    </div>
+  <!-- Segmented Control Tabs -->
+  <div class="segmented-control">
+    <button class="segment-btn active" onclick="switchTab('tab-pos')">🛍️ Venta</button>
+    <button class="segment-btn" onclick="switchTab('tab-history')">📋 Ventas</button>
+    <button class="segment-btn" onclick="switchTab('tab-settings')">⚙️ Ajustes</button>
   </div>
 
-  <!-- Vendedor & Cliente -->
-  <div class="apple-card">
-    <div class="ios-input-group">
-      <div class="ios-field">
-        <label class="ios-label">Vendedor</label>
-        <select id="sale-seller" class="ios-select"></select>
-      </div>
-      <div class="ios-field">
-        <label class="ios-label">Cliente (Opcional)</label>
-        <input type="text" id="sale-client" class="ios-input" placeholder="Mostrador">
+  <!-- PESTAÑA 1: VENTA (POS) -->
+  <div id="tab-pos" class="tab-content active">
+    <!-- Conexión Rápida -->
+    <div class="apple-card" style="padding: 12px 16px;">
+      <div style="display: flex; gap: 8px;">
+        <button class="btn-apple-primary" style="flex: 2;" id="btn-connect" onclick="conectarImpresora()">
+          🔌 Conectar Impresora
+        </button>
+        <button class="btn-apple-secondary" style="flex: 1;" onclick="testImpresionRapida()">
+          ⚡ Test
+        </button>
       </div>
     </div>
+
+    <!-- Vendedor & Cliente -->
+    <div class="apple-card">
+      <div class="ios-input-group">
+        <div class="ios-field">
+          <label class="ios-label">Vendedor</label>
+          <select id="sale-seller" class="ios-select"></select>
+        </div>
+        <div class="ios-field">
+          <label class="ios-label">Cliente (Opcional)</label>
+          <input type="text" id="sale-client" class="ios-input" placeholder="Mostrador">
+        </div>
+      </div>
+    </div>
+
+    <!-- Catálogo -->
+    <div class="apple-card">
+      <div class="section-header">
+        <span class="section-title">Catálogo</span>
+      </div>
+      <div class="product-grid" id="catalog-container"></div>
+    </div>
+
+    <!-- Resumen de Ticket -->
+    <div class="apple-card">
+      <div class="section-header">
+        <span class="section-title">Ticket Actual</span>
+        <button class="btn-clear" onclick="vaciarCarrito()">Vaciar</button>
+      </div>
+      
+      <div id="cart-container" style="padding: 6px 0; text-align: center; color: var(--text-secondary); font-size: 13px;">
+        Sin artículos seleccionados
+      </div>
+
+      <div class="total-container">
+        <span class="total-label">Total a cobrar</span>
+        <span class="total-amount" id="total-val">$0</span>
+      </div>
+
+      <div style="margin-top: 12px;">
+        <button class="btn-checkout" onclick="imprimirFacturaCompleta()">
+          🖨️ Cobrar e Imprimir
+        </button>
+      </div>
+    </div>
   </div>
 
-  <!-- Catálogo -->
-  <div class="apple-card">
-    <div class="section-header">
-      <span class="section-title">Productos</span>
-      <span style="font-size: 12px; color: var(--text-secondary);">$50.000 COP</span>
-    </div>
-    <div class="product-grid" id="catalog-container"></div>
-  </div>
-
-  <!-- Ticket / Venta -->
-  <div class="apple-card">
-    <div class="section-header">
-      <span class="section-title">Resumen de Venta</span>
-      <button class="btn-clear" onclick="vaciarCarrito()">Vaciar</button>
-    </div>
-    
-    <div id="cart-container" style="padding: 10px 0; text-align: center; color: var(--text-secondary); font-size: 13.5px;">
-      No hay artículos seleccionados
-    </div>
-
-    <div class="total-container">
-      <span class="total-label">Total a pagar</span>
-      <span class="total-amount" id="total-val">$0</span>
-    </div>
-
-    <div style="margin-top: 14px;">
-      <button class="btn-checkout" onclick="imprimirFacturaCompleta()">
-        🖨️ Cobrar e Imprimir
-      </button>
+  <!-- PESTAÑA 2: HISTORIAL DE VENTAS -->
+  <div id="tab-history" class="tab-content">
+    <div class="apple-card">
+      <div class="section-header">
+        <span class="section-title">Últimas Ventas</span>
+        <button class="btn-clear" onclick="borrarHistorial()" style="color: var(--danger);">Borrar Historial</button>
+      </div>
+      <div id="sales-history-list"></div>
     </div>
   </div>
 
-  <!-- Configuración / Ajustes -->
-  <div class="apple-card">
-    <div class="settings-toggle" onclick="toggleConfig()">
-      <span>⚙️ Ajustes de Tienda & Logo</span>
-      <span id="cfg-icon" style="font-size: 11px;">▼</span>
-    </div>
-    
-    <div id="config-panel" style="display: none; margin-top: 14px;">
+  <!-- PESTAÑA 3: AJUSTES & INVENTARIO -->
+  <div id="tab-settings" class="tab-content">
+    <!-- Configuración Tienda & Logo -->
+    <div class="apple-card">
+      <div class="section-header">
+        <span class="section-title">Identidad & Tienda</span>
+      </div>
+      
       <div class="ios-field" style="margin-bottom: 10px;">
-        <label class="ios-label">Logo Oficial</label>
+        <label class="ios-label">Logo de Costa Store</label>
         <input type="file" id="logo-file-input" class="ios-input" accept="image/*" onchange="procesarLogo(event)">
         <div id="logo-preview-box"></div>
       </div>
 
-      <div class="ios-field" style="margin-bottom: 10px;">
+      <div class="ios-field" style="margin-bottom: 8px;">
         <label class="ios-label">Teléfono / WhatsApp</label>
         <input type="text" id="cfg-phone" class="ios-input" placeholder="Ej: 320 123 4567">
       </div>
 
-      <div class="ios-field" style="margin-bottom: 10px;">
+      <div class="ios-field" style="margin-bottom: 8px;">
         <label class="ios-label">Dirección Local</label>
         <input type="text" id="cfg-address" class="ios-input" placeholder="Ej: Calle 10 # 5 - 20">
       </div>
 
-      <div class="ios-field" style="margin-bottom: 14px;">
-        <label class="ios-label">Vendedores (Separados por coma)</label>
+      <div class="ios-field" style="margin-bottom: 12px;">
+        <label class="ios-label">Lista de Vendedores (por coma)</label>
         <input type="text" id="cfg-sellers" class="ios-input" value="Daniel, Vendedor 1, Mostrador">
       </div>
 
-      <button class="btn-apple-primary" style="width: 100%; padding: 12px;" onclick="guardarConfiguracion()">
-        Guardar Cambios
+      <button class="btn-apple-primary" style="width: 100%;" onclick="guardarAjustesTienda()">
+        💾 Guardar Ajustes de Tienda
       </button>
+    </div>
+
+    <!-- Gestor de Inventario -->
+    <div class="apple-card">
+      <div class="section-header">
+        <span class="section-title">Gestor de Inventario y Precios</span>
+      </div>
+
+      <div id="product-editor-list" style="margin-bottom: 12px;"></div>
+
+      <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+        <input type="text" id="new-p-name" class="ios-input" placeholder="Nuevo Producto" style="flex: 2;">
+        <input type="number" id="new-p-price" class="ios-input" placeholder="Precio ($)" style="flex: 1;">
+        <button class="btn-apple-primary" onclick="agregarProductoNuevo()">+ Añadir</button>
+      </div>
     </div>
   </div>
 
   <script>
-    // --- DATOS Y PRODUCTOS ---
+    // --- ESTADO Y LOCALSTORAGE ---
     const DEFAULT_PRODUCTS = [
       { id: 1, name: "Camisa", price: 50000 },
       { id: 2, name: "Camisa hombre", price: 50000 },
@@ -428,8 +471,21 @@
       sellers: ["Daniel", "Vendedor 1", "Mostrador"],
       ticketCounter: 1
     };
+    let salesHistory = JSON.parse(localStorage.getItem('costa_sales')) || [];
     let logoBase64 = localStorage.getItem('costa_logo') || "";
     let cart = [];
+
+    // --- NAVEGACIÓN TABS ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.segment-btn').forEach(el => el.classList.remove('active'));
+      
+      document.getElementById(tabId).classList.add('active');
+      event.target.classList.add('active');
+
+      if (tabId === 'tab-history') renderHistory();
+      if (tabId === 'tab-settings') renderProductEditor();
+    }
 
     // --- MOTOR BLUETOOTH BLE ---
     const KNOWN_PRINT_SERVICES = [
@@ -445,7 +501,7 @@
 
     async function conectarImpresora() {
       if (!navigator.bluetooth) {
-        alert('Web Bluetooth requiere HTTPS en Chrome (Android) o el navegador Bluefy (iPhone).');
+        alert('Web Bluetooth requiere HTTPS en Chrome (Android) o Bluefy (iPhone).');
         return false;
       }
 
@@ -587,10 +643,8 @@
       });
     }
 
-    // --- IMPRESIÓN DE FACTURA 32 COLUMNAS ---
-    async function imprimirFacturaCompleta() {
-      if (cart.length === 0) return alert('Agrega al menos un artículo.');
-
+    // --- FORMATEADOR E IMPRESOR DE FACTURAS ---
+    async function generarEImprimirTicket(saleData) {
       const W = 32;
       const encoder = new TextEncoder();
       let parts = [];
@@ -625,7 +679,7 @@
       txt('='.repeat(W) + '\n');
       txt('='.repeat(W) + '\n');
 
-      // 3. Logo centrado
+      // 3. Logo
       if (logoBase64) {
         const logoBytes = await generarBytesLogo(logoBase64, 340);
         if (logoBytes.length > 0) {
@@ -634,36 +688,26 @@
         }
       }
 
-      // 4. Datos adicionales de tienda
+      // 4. Datos adicionales
       if (config.address) txt(centrar(config.address.trim()));
       if (config.phone) txt(centrar('Tel: ' + config.phone.trim()));
       txt('='.repeat(W) + '\n');
 
       // 5. Info de Venta
-      const now = new Date();
-      const fechaStr = now.toLocaleDateString('es-CO');
-      const horaStr = now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', hour12: true });
-      const numTicket = '#POS-' + String(config.ticketCounter || 1).padStart(4, '0');
-      
-      const vendedorSel = document.getElementById('sale-seller').value || "Daniel";
-      const clienteInput = document.getElementById('sale-client').value.trim() || "Mostrador";
-
-      txt(col2('Ticket  : ' + numTicket, fechaStr));
-      txt(col2('Hora    : ' + horaStr, ''));
-      txt('Vendedor: ' + vendedorSel.substring(0, 22) + '\n');
-      txt('Cliente : ' + clienteInput.substring(0, 22) + '\n');
+      txt(col2('Ticket  : ' + saleData.ticket, saleData.date));
+      txt(col2('Hora    : ' + saleData.time, ''));
+      txt('Vendedor: ' + saleData.seller.substring(0, 22) + '\n');
+      txt('Cliente : ' + saleData.client.substring(0, 22) + '\n');
       txt('-'.repeat(W) + '\n');
 
-      // 6. Tabla de Productos
+      // 6. Tabla
       cmd([0x1B, 0x45, 0x01]);
       txt(colItem('CANT', 'DESCRIPCION', 'TOTAL'));
       cmd([0x1B, 0x45, 0x00]);
       txt('-'.repeat(W) + '\n');
 
-      let total = 0;
-      cart.forEach(it => {
+      saleData.items.forEach(it => {
         const sub = it.price * it.qty;
-        total += sub;
         txt(colItem(it.qty, it.name, '$' + sub.toLocaleString('es-CO')));
       });
 
@@ -671,12 +715,12 @@
 
       // 7. Total
       cmd([0x1B, 0x45, 0x01]);
-      txt(col2('TOTAL A PAGAR:', '$' + total.toLocaleString('es-CO')));
+      txt(col2('TOTAL A PAGAR:', '$' + saleData.total.toLocaleString('es-CO')));
       cmd([0x1B, 0x45, 0x00]);
       txt(col2('Forma de pago:', 'Efectivo'));
       txt('='.repeat(W) + '\n');
 
-      // 8. Pie y Promoción
+      // 8. Pie
       cmd([0x1B, 0x45, 0x01]);
       txt(centrar('PROMOCION ESPECIAL'));
       cmd([0x1B, 0x45, 0x00]);
@@ -696,14 +740,198 @@
       parts.forEach(p => { payload.set(p, offset); offset += p.length; });
 
       await enviarBytesBLE(payload);
+    }
+
+    async function imprimirFacturaCompleta() {
+      if (cart.length === 0) return alert('Agrega al menos un artículo.');
+
+      const now = new Date();
+      let total = 0;
+      cart.forEach(it => total += (it.price * it.qty));
+
+      const newSale = {
+        id: Date.now(),
+        ticket: '#POS-' + String(config.ticketCounter || 1).padStart(4, '0'),
+        date: now.toLocaleDateString('es-CO'),
+        time: now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', hour12: true }),
+        seller: document.getElementById('sale-seller').value || "Daniel",
+        client: document.getElementById('sale-client').value.trim() || "Mostrador",
+        items: [...cart],
+        total: total
+      };
+
+      await generarEImprimirTicket(newSale);
+
+      // Guardar en Historial y actualizar contador
+      salesHistory.unshift(newSale);
+      if (salesHistory.length > 50) salesHistory.pop();
+      localStorage.setItem('costa_sales', JSON.stringify(salesHistory));
 
       config.ticketCounter = (config.ticketCounter || 1) + 1;
       localStorage.setItem('costa_cfg', JSON.stringify(config));
+
       document.getElementById('sale-client').value = '';
       vaciarCarrito();
     }
 
-    // --- INTERFAZ ---
+    async function reimprimirVenta(saleId) {
+      const sale = salesHistory.find(s => s.id === saleId);
+      if (sale) {
+        await generarEImprimirTicket(sale);
+      }
+    }
+
+    // --- RENDER HISTORIAL ---
+    function renderHistory() {
+      const cont = document.getElementById('sales-history-list');
+      if (salesHistory.length === 0) {
+        cont.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 20px 0; font-size: 13.5px;">No hay ventas registradas aún</div>';
+        return;
+      }
+
+      cont.innerHTML = '';
+      salesHistory.forEach(s => {
+        const itemsStr = s.items.map(i => `${i.qty}x ${i.name}`).join(', ');
+        const card = document.createElement('div');
+        card.className = 'history-card';
+        card.innerHTML = `
+          <div class="history-header">
+            <b>${s.ticket} • ${s.client}</b>
+            <span style="color: var(--text-secondary); font-size: 11.5px;">${s.date} ${s.time}</span>
+          </div>
+          <div class="history-items-list">
+            <b>Artículos:</b> ${itemsStr}<br>
+            <b>Vendedor:</b> ${s.seller}
+          </div>
+          <div class="history-footer">
+            <span style="font-weight: 800; font-size: 15px; color: var(--text-main);">$${s.total.toLocaleString('es-CO')}</span>
+            <button class="btn-apple-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="reimprimirVenta(${s.id})">🖨️ Reimprimir</button>
+          </div>
+        `;
+        cont.appendChild(card);
+      });
+    }
+
+    function borrarHistorial() {
+      if (confirm('¿Deseas vaciar todo el historial de ventas?')) {
+        salesHistory = [];
+        localStorage.setItem('costa_sales', JSON.stringify(salesHistory));
+        renderHistory();
+      }
+    }
+
+    // --- GESTIÓN DE INVENTARIO Y CATÁLOGO ---
+    function renderCatalog() {
+      const c = document.getElementById('catalog-container');
+      c.innerHTML = '';
+      products.forEach(p => {
+        const d = document.createElement('div');
+        d.className = 'product-card';
+        d.onclick = () => agregarAlCarrito(p.id);
+        d.innerHTML = `
+          <div class="product-name">${p.name}</div>
+          <div class="product-price">$${p.price.toLocaleString('es-CO')}</div>
+        `;
+        c.appendChild(d);
+      });
+    }
+
+    function renderProductEditor() {
+      const ed = document.getElementById('product-editor-list');
+      ed.innerHTML = '';
+      products.forEach((p, idx) => {
+        const row = document.createElement('div');
+        row.style = 'display: flex; gap: 6px; margin-bottom: 6px;';
+        row.innerHTML = `
+          <input type="text" class="ios-input" style="flex: 2;" value="${p.name}" onchange="actualizarProd(${idx}, 'name', this.value)">
+          <input type="number" class="ios-input" style="flex: 1;" value="${p.price}" onchange="actualizarProd(${idx}, 'price', this.value)">
+          <button class="btn-apple-secondary" style="color: var(--danger); padding: 0 10px;" onclick="eliminarProd(${idx})">✕</button>
+        `;
+        ed.appendChild(row);
+      });
+    }
+
+    function actualizarProd(idx, key, val) {
+      if (key === 'price') val = Number(val) || 0;
+      products[idx][key] = val;
+      localStorage.setItem('costa_prods', JSON.stringify(products));
+      renderCatalog();
+    }
+
+    function eliminarProd(idx) {
+      products.splice(idx, 1);
+      localStorage.setItem('costa_prods', JSON.stringify(products));
+      renderProductEditor();
+      renderCatalog();
+    }
+
+    function agregarProductoNuevo() {
+      const nIn = document.getElementById('new-p-name');
+      const pIn = document.getElementById('new-p-price');
+      const name = nIn.value.trim();
+      const price = Number(pIn.value) || 50000;
+      if (!name) return alert('Ingresa un nombre para el producto');
+      products.push({ id: Date.now(), name, price });
+      localStorage.setItem('costa_prods', JSON.stringify(products));
+      nIn.value = '';
+      pIn.value = '';
+      renderProductEditor();
+      renderCatalog();
+    }
+
+    // --- CARRITO ---
+    function agregarAlCarrito(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      const exist = cart.find(c => c.id === id);
+      if (exist) exist.qty++;
+      else cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      renderCart();
+    }
+
+    function cambiarCantidad(id, delta) {
+      const item = cart.find(c => c.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+      renderCart();
+    }
+
+    function vaciarCarrito() {
+      cart = [];
+      renderCart();
+    }
+
+    function renderCart() {
+      const cont = document.getElementById('cart-container');
+      if (cart.length === 0) {
+        cont.innerHTML = 'Sin artículos seleccionados';
+        document.getElementById('total-val').innerText = '$0';
+        return;
+      }
+      cont.innerHTML = '';
+      let total = 0;
+      cart.forEach(it => {
+        const sub = it.price * it.qty;
+        total += sub;
+        cont.innerHTML += `
+          <div class="cart-item">
+            <div>
+              <div class="cart-item-title">${it.name}</div>
+              <div class="cart-item-sub">$${it.price.toLocaleString('es-CO')} c/u</div>
+            </div>
+            <div class="ios-stepper">
+              <button class="stepper-btn" onclick="cambiarCantidad(${it.id}, -1)">-</button>
+              <span class="stepper-val">${it.qty}</span>
+              <button class="stepper-btn" onclick="cambiarCantidad(${it.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById('total-val').innerText = `$${total.toLocaleString('es-CO')}`;
+    }
+
+    // --- AJUSTES Y LOGO ---
     function procesarLogo(event) {
       const file = event.target.files[0];
       if (file) {
@@ -738,85 +966,7 @@
       });
     }
 
-    function renderCatalog() {
-      const c = document.getElementById('catalog-container');
-      c.innerHTML = '';
-      products.forEach(p => {
-        const d = document.createElement('div');
-        d.className = 'product-card';
-        d.onclick = () => agregarAlCarrito(p.id);
-        d.innerHTML = `
-          <div class="product-name">${p.name}</div>
-          <div class="product-price">$${p.price.toLocaleString('es-CO')}</div>
-        `;
-        c.appendChild(d);
-      });
-    }
-
-    function agregarAlCarrito(id) {
-      const prod = products.find(p => p.id === id);
-      if (!prod) return;
-      const exist = cart.find(c => c.id === id);
-      if (exist) exist.qty++;
-      else cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
-      renderCart();
-    }
-
-    function cambiarCantidad(id, delta) {
-      const item = cart.find(c => c.id === id);
-      if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
-      renderCart();
-    }
-
-    function vaciarCarrito() {
-      cart = [];
-      renderCart();
-    }
-
-    function renderCart() {
-      const cont = document.getElementById('cart-container');
-      if (cart.length === 0) {
-        cont.innerHTML = 'No hay artículos seleccionados';
-        document.getElementById('total-val').innerText = '$0';
-        return;
-      }
-      cont.innerHTML = '';
-      let total = 0;
-      cart.forEach(it => {
-        const sub = it.price * it.qty;
-        total += sub;
-        cont.innerHTML += `
-          <div class="cart-item">
-            <div>
-              <div class="cart-item-title">${it.name}</div>
-              <div class="cart-item-sub">$${it.price.toLocaleString('es-CO')} c/u</div>
-            </div>
-            <div class="ios-stepper">
-              <button class="stepper-btn" onclick="cambiarCantidad(${it.id}, -1)">-</button>
-              <span class="stepper-val">${it.qty}</span>
-              <button class="stepper-btn" onclick="cambiarCantidad(${it.id}, 1)">+</button>
-            </div>
-          </div>
-        `;
-      });
-      document.getElementById('total-val').innerText = `$${total.toLocaleString('es-CO')}`;
-    }
-
-    function toggleConfig() {
-      const p = document.getElementById('config-panel');
-      const icon = document.getElementById('cfg-icon');
-      if (p.style.display === 'none') {
-        p.style.display = 'block';
-        icon.innerText = '▲';
-      } else {
-        p.style.display = 'none';
-        icon.innerText = '▼';
-      }
-    }
-
-    function guardarConfiguracion() {
+    function guardarAjustesTienda() {
       config.phone = document.getElementById('cfg-phone').value.trim();
       config.address = document.getElementById('cfg-address').value.trim();
       const sellersTxt = document.getElementById('cfg-sellers').value.trim();
@@ -824,8 +974,7 @@
 
       localStorage.setItem('costa_cfg', JSON.stringify(config));
       renderSellers();
-      alert('Configuración guardada.');
-      toggleConfig();
+      alert('Ajustes guardados correctamente.');
     }
 
     window.onload = function() {
