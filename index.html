@@ -33,6 +33,11 @@
     .btn-gray { background: #64748b; color: #fff; padding: 8px 12px; font-size: 12px; }
     .btn-danger { background: #ef4444; color: #fff; padding: 6px 10px; font-size: 12px; border-radius: 6px; }
 
+    /* Inputs y Formularios */
+    .input-field { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 8px; font-size: 13.5px; background: #fff; }
+    .form-group { margin-bottom: 8px; }
+    .form-label { font-size: 12px; font-weight: 700; color: #475569; display: block; margin-bottom: 3px; }
+
     /* Catálogo */
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .prod-btn { background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; user-select: none; }
@@ -46,8 +51,7 @@
     .qty-btn { background: #e2e8f0; width: 28px; height: 28px; border-radius: 6px; font-size: 15px; font-weight: 700; }
     .total-box { display: flex; justify-content: space-between; font-size: 19px; font-weight: 800; margin: 12px 0; padding: 10px 12px; background: #f1f5f9; border-radius: 8px; }
 
-    /* Configuración */
-    .input-field { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 8px; font-size: 13px; }
+    .logo-preview { max-width: 90px; max-height: 90px; border-radius: 50%; display: block; margin: 6px auto; border: 2px solid #cbd5e1; }
     .collapsible { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
   </style>
 </head>
@@ -67,6 +71,21 @@
     </div>
   </div>
 
+  <!-- Datos de la Venta (Vendedor y Cliente) -->
+  <div class="card">
+    <h2>👤 Datos de la Venta</h2>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+      <div class="form-group">
+        <label class="form-label">Vendedor / Tendero:</label>
+        <select id="sale-seller" class="input-field"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cliente (Opcional):</label>
+        <input type="text" id="sale-client" class="input-field" placeholder="Mostrador">
+      </div>
+    </div>
+  </div>
+
   <!-- Catálogo -->
   <div class="card">
     <h2>🛍️ Catálogo Rápido</h2>
@@ -75,7 +94,7 @@
 
   <!-- Carrito / Venta -->
   <div class="card">
-    <h2>🛒 Venta Actual</h2>
+    <h2>🛒 Ticket de Venta</h2>
     <div id="cart-container" style="color: #94a3b8; font-size: 13px; text-align: center; padding: 12px 0;">No hay productos agregados</div>
     
     <div class="total-box">
@@ -92,20 +111,27 @@
   <!-- Configuración -->
   <div class="card">
     <div class="collapsible" onclick="toggleConfig()">
-      <h2>⚙️ Configurar Precios e Info</h2>
+      <h2>⚙️ Configuración, Logo y Vendedores</h2>
       <span id="cfg-icon">▼</span>
     </div>
     <div id="config-panel" style="display: none; margin-top: 10px;">
-      <label style="font-size: 12px; font-weight: 600;">Nombre Tienda:</label>
-      <input type="text" id="cfg-store-name" class="input-field" value="Costa Store">
+      <label class="form-label">Logo de Costa Store (Imagen):</label>
+      <input type="file" id="logo-file-input" class="input-field" accept="image/*" onchange="procesarLogo(event)">
+      <div id="logo-preview-box" style="text-align: center; margin-bottom: 8px;"></div>
 
-      <label style="font-size: 12px; font-weight: 600;">Teléfono / WhatsApp:</label>
+      <label class="form-label">Nombre Tienda:</label>
+      <input type="text" id="cfg-store-name" class="input-field" value="COSTA STORE">
+
+      <label class="form-label">Teléfono / WhatsApp:</label>
       <input type="text" id="cfg-phone" class="input-field" placeholder="Ej: 320 123 4567">
 
-      <label style="font-size: 12px; font-weight: 600;">Dirección:</label>
+      <label class="form-label">Dirección:</label>
       <input type="text" id="cfg-address" class="input-field" placeholder="Ej: Calle Principal # 10 - 20">
 
-      <h3 style="margin-top: 10px;">Editar Precios / Inventario</h3>
+      <label class="form-label">Lista de Vendedores (separados por coma):</label>
+      <input type="text" id="cfg-sellers" class="input-field" value="Daniel, Vendedor 1, Mostrador">
+
+      <h3 style="margin-top: 12px;">Editar Precios / Inventario</h3>
       <div id="product-editor-list"></div>
 
       <div style="display: flex; gap: 6px; margin-top: 6px;">
@@ -114,7 +140,7 @@
         <button class="btn-blue" onclick="agregarProductoNuevo()">+ Añadir</button>
       </div>
 
-      <button class="btn-blue" style="width: 100%; margin-top: 10px;" onclick="guardarConfiguracion()">💾 Guardar Cambios</button>
+      <button class="btn-blue" style="width: 100%; margin-top: 12px;" onclick="guardarConfiguracion()">💾 Guardar Configuración</button>
     </div>
   </div>
 
@@ -132,8 +158,10 @@
       name: "COSTA STORE",
       phone: "",
       address: "",
+      sellers: ["Daniel", "Vendedor 1", "Mostrador"],
       ticketCounter: 1
     };
+    let logoBase64 = localStorage.getItem('costa_logo') || "";
     let cart = [];
 
     // --- 2. MOTOR BLUETOOTH BLE ---
@@ -230,17 +258,80 @@
         0x1B, 0x40,
         0x1B, 0x61, 0x01,
         0x1B, 0x45, 0x01,
-        ...encoder.encode("COSTA STORE\nCONEXION EXITOSA\n\n\n\n"),
+        ...encoder.encode("COSTA STORE\nTEST OK\n\n\n\n"),
         0x1B, 0x45, 0x00
       ]);
       await enviarBytesBLE(test);
     }
 
-    // --- 3. FORMATO AJUSTADO A 32 COLUMNAS (NO SE RECORTA) ---
-    async function imprimirFacturaCompleta() {
-      if (cart.length === 0) return alert('Agrega al menos un producto.');
+    // --- 3. CONVERTIDOR DE LOGO A BITMAP ESC/POS (GS v 0) ---
+    async function generarBytesLogo(base64Url, targetWidth = 192) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          
+          const scale = targetWidth / img.width;
+          const targetHeight = Math.round(img.height * scale);
+          
+          // Ancho calibrado en 256 puntos (32 bytes) para centrar la imagen
+          const fullWidth = 256;
+          canvas.width = fullWidth;
+          canvas.height = targetHeight;
+          
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, fullWidth, targetHeight);
+          
+          // Dibujar la imagen centrada
+          const offsetX = Math.floor((fullWidth - targetWidth) / 2);
+          ctx.drawImage(img, offsetX, 0, targetWidth, targetHeight);
+          
+          const imgData = ctx.getImageData(0, 0, fullWidth, targetHeight);
+          const pixels = imgData.data;
+          
+          const widthBytes = fullWidth / 8;
+          const xL = widthBytes % 256;
+          const xH = Math.floor(widthBytes / 256);
+          const yL = targetHeight % 256;
+          const yH = Math.floor(targetHeight / 256);
+          
+          // Comando GS v 0 (Modo Raster Bitmap)
+          const header = [0x1D, 0x76, 0x30, 0x00, xL, xH, yL, yH];
+          const raster = [];
+          
+          for (let y = 0; y < targetHeight; y++) {
+            for (let b = 0; b < widthBytes; b++) {
+              let byteVal = 0;
+              for (let bit = 0; bit < 8; bit++) {
+                const x = b * 8 + bit;
+                const idx = (y * fullWidth + x) * 4;
+                const r = pixels[idx];
+                const g = pixels[idx + 1];
+                const bVal = pixels[idx + 2];
+                const a = pixels[idx + 3];
+                
+                const lum = (r * 0.299 + g * 0.587 + bVal * 0.114);
+                // Si es color oscuro y no es fondo blanco/transparente
+                if (a > 60 && lum < 185) {
+                  byteVal |= (1 << (7 - bit));
+                }
+              }
+              raster.push(byteVal);
+            }
+          }
+          resolve(new Uint8Array([...header, ...raster]));
+        };
+        img.onerror = () => resolve(new Uint8Array([]));
+        img.src = base64Url;
+      });
+    }
 
-      const W = 32; // Ancho calibrado exacto
+    // --- 4. GENERADOR DE FACTURA CALIBRADA ---
+    async function imprimirFacturaCompleta() {
+      if (cart.length === 0) return alert('Agrega al menos un producto al ticket.');
+
+      const W = 32;
       const encoder = new TextEncoder();
       let parts = [];
 
@@ -254,41 +345,56 @@
       }
 
       function colItem(cant, desc, total) {
-        let c = String(cant).padEnd(4, ' ');
-        let d = desc.substring(0, 18).padEnd(19, ' ');
+        let c = String(cant).padEnd(5, ' ');
+        let d = desc.substring(0, 17).padEnd(18, ' ');
         let t = total.padStart(9, ' ');
         return c + d + t + '\n';
       }
 
-      // Reset
+      // 1. Reset
       cmd([0x1B, 0x40]);
 
-      // Encabezado
+      // 2. Imprimir Logo si existe
+      if (logoBase64) {
+        const logoBytes = await generarBytesLogo(logoBase64, 192);
+        if (logoBytes.length > 0) {
+          parts.push(logoBytes);
+          txt('\n');
+        }
+      }
+
+      // 3. Encabezado Tienda
       cmd([0x1B, 0x61, 0x01]); // Centrado
-      cmd([0x1D, 0x21, 0x11]); // Doble tamaño
       cmd([0x1B, 0x45, 0x01]); // Negrita
-      txt((config.name || "COSTA STORE").toUpperCase() + '\n');
+      cmd([0x1D, 0x21, 0x01]); // Doble alto
+      txt((config.name || "COSTA STORE").trim() + '\n');
       
       cmd([0x1D, 0x21, 0x00]); // Normal
       cmd([0x1B, 0x45, 0x00]);
-      if (config.address) txt(config.address + '\n');
-      if (config.phone) txt('Tel: ' + config.phone + '\n');
+      if (config.address) txt(config.address.trim() + '\n');
+      if (config.phone) txt('Tel: ' + config.phone.trim() + '\n');
       txt('='.repeat(W) + '\n');
 
-      // Info Ticket
+      // 4. Datos de la Venta (Vendedor y Cliente)
       cmd([0x1B, 0x61, 0x00]); // Izquierda
       const now = new Date();
-      const fechaCorta = now.toLocaleDateString('es-CO') + ' ' + now.toLocaleTimeString('es-CO', {hour:'2-digit', minute:'2-digit'});
+      const fechaStr = now.toLocaleDateString('es-CO');
+      const horaStr = now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
       const numTicket = '#POS-' + String(config.ticketCounter || 1).padStart(4, '0');
       
-      txt(col2('Ticket: ' + numTicket, fechaCorta));
-      txt('Cliente: Mostrador\n');
+      const vendedorSel = document.getElementById('sale-seller').value || "Daniel";
+      const clienteInput = document.getElementById('sale-client').value.trim() || "Mostrador";
+
+      txt(col2('Ticket  : ' + numTicket, fechaStr));
+      txt(col2('Hora    : ' + horaStr, ''));
+      txt('Vendedor: ' + vendedorSel.substring(0, 22) + '\n');
+      txt('Cliente : ' + clienteInput.substring(0, 22) + '\n');
       txt('-'.repeat(W) + '\n');
 
-      // Tabla de Productos
-      cmd([0x1B, 0x45, 0x01]);
+      // 5. Tabla de Productos con espacio
+      cmd([0x1B, 0x45, 0x01]); // Negrita
       txt(colItem('CANT', 'DESCRIPCION', 'TOTAL'));
-      cmd([0x1B, 0x45, 0x00]);
+      cmd([0x1B, 0x45, 0x00]); // Normal
       txt('-'.repeat(W) + '\n');
 
       let total = 0;
@@ -300,21 +406,24 @@
 
       txt('='.repeat(W) + '\n');
 
-      // Totales
-      cmd([0x1B, 0x45, 0x01]);
+      // 6. Totales
+      cmd([0x1B, 0x45, 0x01]); // Negrita
       txt(col2('TOTAL A PAGAR:', '$' + total.toLocaleString('es-CO')));
       cmd([0x1B, 0x45, 0x00]);
       txt(col2('Forma de pago:', 'Efectivo'));
       txt('='.repeat(W) + '\n');
 
-      // Pie y Promoción
+      // 7. Pie de Página y Promoción
       cmd([0x1B, 0x61, 0x01]); // Centrado
       cmd([0x1B, 0x45, 0x01]);
       txt('PROMOCION ESPECIAL\n');
       cmd([0x1B, 0x45, 0x00]);
-      txt('Recuerda que con 5 tirillas\n');
-      txt('acumulas un cupon del 25%\n');
-      txt('de descuento.\n\n');
+      txt('Por cada 5 tirillas\n');
+      txt('acumulas un cupon de\n');
+      cmd([0x1B, 0x45, 0x01]);
+      txt('25% DE DESCUENTO\n');
+      cmd([0x1B, 0x45, 0x00]);
+      txt('en tu proxima compra.\n\n');
       txt('*** GRACIAS POR SU COMPRA ***\n\n\n\n');
 
       let totalLen = parts.reduce((a, b) => a + b.length, 0);
@@ -326,10 +435,46 @@
 
       config.ticketCounter = (config.ticketCounter || 1) + 1;
       localStorage.setItem('costa_cfg', JSON.stringify(config));
+      document.getElementById('sale-client').value = '';
       vaciarCarrito();
     }
 
-    // --- 4. GESTIÓN DE CARRITO ---
+    // --- 5. GESTIÓN DE LOGO, CARRITO Y CONFIGURACIÓN ---
+    function procesarLogo(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          logoBase64 = e.target.result;
+          localStorage.setItem('costa_logo', logoBase64);
+          mostrarPreviewLogo();
+          alert('¡Logo de Costa Store guardado correctamente!');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function mostrarPreviewLogo() {
+      const box = document.getElementById('logo-preview-box');
+      if (logoBase64) {
+        box.innerHTML = `<img src="${logoBase64}" class="logo-preview"><br><small style="color:#059669; font-weight:700;">Logo cargado</small>`;
+      } else {
+        box.innerHTML = `<small style="color:#94a3b8;">Sin logo cargado</small>`;
+      }
+    }
+
+    function renderSellers() {
+      const sel = document.getElementById('sale-seller');
+      sel.innerHTML = '';
+      const list = config.sellers || ["Daniel", "Vendedor 1", "Mostrador"];
+      list.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.innerText = s;
+        sel.appendChild(opt);
+      });
+    }
+
     function renderCatalog() {
       const c = document.getElementById('catalog-container');
       c.innerHTML = '';
@@ -395,7 +540,6 @@
       document.getElementById('total-val').innerText = `$${total.toLocaleString('es-CO')}`;
     }
 
-    // --- 5. CONFIGURACIÓN ---
     function toggleConfig() {
       const p = document.getElementById('config-panel');
       const icon = document.getElementById('cfg-icon');
@@ -455,8 +599,13 @@
       config.name = document.getElementById('cfg-store-name').value.trim() || "COSTA STORE";
       config.phone = document.getElementById('cfg-phone').value.trim();
       config.address = document.getElementById('cfg-address').value.trim();
+      
+      const sellersTxt = document.getElementById('cfg-sellers').value.trim();
+      config.sellers = sellersTxt.split(',').map(s => s.trim()).filter(s => s.length > 0);
+
       localStorage.setItem('costa_cfg', JSON.stringify(config));
-      alert('Configuración guardada.');
+      renderSellers();
+      alert('Configuración guardada correctamente.');
       toggleConfig();
     }
 
@@ -464,10 +613,12 @@
       document.getElementById('cfg-store-name').value = config.name || "COSTA STORE";
       document.getElementById('cfg-phone').value = config.phone || "";
       document.getElementById('cfg-address').value = config.address || "";
+      document.getElementById('cfg-sellers').value = (config.sellers || ["Daniel", "Vendedor 1", "Mostrador"]).join(', ');
+      mostrarPreviewLogo();
+      renderSellers();
       renderCatalog();
       renderProductEditor();
     };
   </script>
 </body>
-        </html>
-        
+</html>
